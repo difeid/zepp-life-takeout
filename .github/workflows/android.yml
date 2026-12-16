@@ -16,21 +16,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # Runner images ship an Android SDK; this only accepts licenses and adds
+      # platform-tools. Missing platforms/build-tools are fetched by Gradle.
+      - uses: android-actions/setup-android@v4
 
+      # Caching only: the Gradle version comes from the committed wrapper.
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.11.1"
 
       # Signed release build when the signing secrets exist, debug build otherwise.
       - name: Build
+        working-directory: android
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -40,12 +42,12 @@ jobs:
           if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
             echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             export SIGNING_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
-            gradle -p android assembleRelease
-            cp android/app/build/outputs/apk/release/app-release.apk zepp-life-takeout.apk
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../zepp-life-takeout.apk
           else
             echo "::warning::No signing secrets: building a debug APK (cannot be updated in place)"
-            gradle -p android assembleDebug
-            cp android/app/build/outputs/apk/debug/app-debug.apk zepp-life-takeout.apk
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../zepp-life-takeout.apk
           fi
 
       - uses: actions/upload-artifact@v4
