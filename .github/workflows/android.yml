@@ -58,8 +58,11 @@ jobs:
           name: zepp-life-takeout-apk
           path: zepp-life-takeout.apk
 
-      - name: Attach to release
+      # Creates a draft release with the APK. Add the notes and publish it by hand:
+      # with immutable releases, assets can no longer be added after publishing.
+      - name: Draft release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
+          draft: true
           files: zepp-life-takeout.apk

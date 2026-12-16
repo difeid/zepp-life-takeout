@@ -4,8 +4,9 @@ Back up Zepp Life (formerly Mi Fit) data from the Huami cloud and move it to And
 
 ## Conventions
 
-- README stays short and step-by-step (export/token, back up, convert, import);details go to `docs/`. Credits name Claude (Anthropic) together with difeid.
+- README stays short and step-by-step (export/token, back up, convert, import); details go to `docs/`. Credits name Claude (Anthropic) together with difeid.
 - All code, comments, docs and commit messages in English.
+- Markdown: no hard line wraps; one line per paragraph, list item or blockquote.
 - Python scripts: Python 3.11+, standard library only (no third-party packages).
 - Personal data and settings never go into the repo (`.gitignore`: `zl_backup/`, `*.jsonl.gz`, `zl_config.json`, `report.txt`, `*.jks`).
 - Do not put Zepp/Xiaomi logos or a look-alike of the Zepp Life icon anywhere; the name uses the trademark only descriptively, with the disclaimer at the top of README.
@@ -20,7 +21,7 @@ Back up Zepp Life (formerly Mi Fit) data from the Huami cloud and move it to And
 | `android/` | Kotlin app "Zepp Life Takeout": writes the .jsonl.gz into Health Connect |
 | `docs/data-formats.md` | raw backup formats (user-facing reference) |
 | `android/Dockerfile` | local build environment (JDK 17, Gradle 8.11.1, SDK 36) |
-| `.github/workflows/android.yml` | CI build with `./gradlew`; signed release if SIGNING_* secrets exist; APK attached to the release on `v*` tags |
+| `.github/workflows/android.yml` | CI build with `./gradlew`; signed release if SIGNING_* secrets exist; on `v*` tags a draft release with the APK |
 
 Pipeline: `zl_backup.py all` -> `zl_backup/` -> `zl_convert.py zl_backup out.jsonl.gz --csv CSV_DIR --config zl_config.json --report report.txt` -> app imports out.jsonl.gz.
 
@@ -56,7 +57,7 @@ Pipeline: `zl_backup.py all` -> `zl_backup/` -> `zl_convert.py zl_backup out.jso
 - The package is registered for Android developer verification (Play Console) with the release signing key, SHA-256 `DA:35:14:06:6A:E7:15:33:B1:13:2B:F3:9B:95:58:19:11:42:7A:69:F1:61:B8:EE:BA:A8:88:16:1E:B6:45:FE`. Release APKs must be signed with that key (alias `zlt`); the key is kept outside the repo.
 - connect-client 1.1.0 requires AGP >= 8.9.1 and compileSdk 36 (AGP 8.10.1, Gradle 8.11.1); targetSdk 35, minSdk 26. Edge-to-edge with manual insets; adaptive vector icon (ring + pulse line leaving it as an arrow, `android/app-icon.svg`).
 - Import: batches of up to 1000 records. Rate limit -> wait; IllegalArgumentException -> split to skip only bad records; SecurityException or repeated other errors -> stop without advancing progress (never skip records for non-data problems). Bad lines are skipped and logged; progress is saved per batch and cleared when finished.
-- versionCode / versionName are set by hand in `android/app/build.gradle.kts`; raise them before each release (same for Docker and CI builds). versionCode +1, versionName matches the tag without `v` (tag `v1.1` <-> `1.1`). Release = push tag `v*`.
+- versionCode / versionName are set by hand in `android/app/build.gradle.kts`; raise them before each release (same for Docker and CI builds). versionCode +1, versionName matches the tag without `v` (tag `v1.1` <-> `1.1`). Release = push tag `v*`, then add notes to the draft release and publish it (immutable releases are on: assets and tag are locked after publishing).
 - Health Connect keeps the app's records after uninstall; reinstalling the same package owns them again (upsert by clientRecordId needs a higher version to change a record).
 - No INTERNET permission; reads nothing from Health Connect.
 
