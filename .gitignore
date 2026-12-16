@@ -1,0 +1,8 @@
+# personal data and settings
+zl_backup/
+*.jsonl.gz
+zl_config.json
+report.txt
+__pycache__/
+*.jks
+*.keystore

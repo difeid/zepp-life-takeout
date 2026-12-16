@@ -1,0 +1,8 @@
+# Line endings: Windows scripts keep CRLF, everything else LF
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+*.jar binary
+*.png binary
+*.jks binary
+

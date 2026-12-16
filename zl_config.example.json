@@ -1,0 +1,16 @@
+{
+  "home_zones": [
+    ["2000-01-01", "Europe/Berlin"],
+    ["2021-06-15", "America/New_York"]
+  ],
+  "trips": [
+    ["2019-08-01", "2019-08-14", "Asia/Tokyo"]
+  ],
+  "devices": {
+    "AABBCCFFFE112233": "Mi Band 4",
+    "DDEEFFFFFE445566": "Mi Band 6"
+  },
+  "exercise_types": {
+    "8": [57, "Treadmill"]
+  }
+}

@@ -1,0 +1,7 @@
+<resources>
+    <!-- Name shown as the data source in Health Connect and Google Health -->
+    <string name="app_name">Zepp Life Takeout</string>
+    <string name="description">Imports a converted Zepp Life backup into Health Connect.</string>
+    <string name="disclaimer">Unofficial community project. Not affiliated with, endorsed by or supported by Zepp Health, Huami or Xiaomi. Zepp, Zepp Life, Mi Fit and Mi Band are trademarks of their respective owners.</string>
+    <string name="privacy">Zepp Life Takeout only writes data from a file you select (your own Zepp Life backup) into Health Connect. It does not read any health data, has no network access and sends nothing anywhere.</string>
+</resources>
