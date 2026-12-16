@@ -4,7 +4,7 @@ Back up Zepp Life (formerly Mi Fit) data from the Huami cloud and move it to And
 
 ## Conventions
 
-- README stays short and step-by-step (export/token, back up, convert, import); details go to `docs/`. Credits name Claude (Anthropic) together with difeid.
+- README stays short and step-by-step (export/token, back up, convert, import);details go to `docs/`. Credits name Claude (Anthropic) together with difeid.
 - All code, comments, docs and commit messages in English.
 - Python scripts: Python 3.11+, standard library only (no third-party packages).
 - Personal data and settings never go into the repo (`.gitignore`: `zl_backup/`, `*.jsonl.gz`, `zl_config.json`, `report.txt`, `*.jks`).
@@ -20,7 +20,7 @@ Back up Zepp Life (formerly Mi Fit) data from the Huami cloud and move it to And
 | `android/` | Kotlin app "Zepp Life Takeout": writes the .jsonl.gz into Health Connect |
 | `docs/data-formats.md` | raw backup formats (user-facing reference) |
 | `android/Dockerfile` | local build environment (JDK 17, Gradle 8.11.1, SDK 36) |
-| `.github/workflows/android.yml` | CI build; signed release if SIGNING_* secrets exist |
+| `.github/workflows/android.yml` | CI build with `./gradlew`; signed release if SIGNING_* secrets exist; APK attached to the release on `v*` tags |
 
 Pipeline: `zl_backup.py all` -> `zl_backup/` -> `zl_convert.py zl_backup out.jsonl.gz --csv CSV_DIR --config zl_config.json --report report.txt` -> app imports out.jsonl.gz.
 
@@ -45,6 +45,7 @@ Pipeline: `zl_backup.py all` -> `zl_backup/` -> `zl_convert.py zl_backup out.jso
 - SpO2: `click` items only. Stress, PAI, ODI have no Health Connect type: not converted.
 - Body data only from the official CSV (`BODY`): weight, fat, lean, water, bone, BMR, height.
 - Workout types verified: 1 running, 6 walking, 9 cycling, 140 hiking; others -> 0.
+- Route points must lie in [start, end): Health Connect rejects a point at the end instant.
 - Time zone per day: config trips -> sleep-derived offset -> band `tz` matched with neighbouring nights -> home zone (config) or nearest known night (no config).
 - clientRecordId `zl-<type>-<key>`, version 1: re-import updates, never duplicates. Changing the prefix or the app package after an import creates duplicates.
 - Glitch filters (on by default, `--no-filters` turns all off): weight >15% from the median within +-60 days; HR runs of 1-2 samples >50 bpm off both neighbours within 15 min unless a workout or 1000+ steps within +-5 min; workouts < 60 s.
@@ -52,13 +53,17 @@ Pipeline: `zl_backup.py all` -> `zl_backup/` -> `zl_convert.py zl_backup out.jso
 ## Android app
 
 - Package `io.github.difeid.zepplifetakeout` is final: Health Connect identifies the data source by package, so changing it after an import means a new source and duplicates (also in Google Health, which keeps its own copy). The label is only a display name.
+- The package is registered for Android developer verification (Play Console) with the release signing key, SHA-256 `DA:35:14:06:6A:E7:15:33:B1:13:2B:F3:9B:95:58:19:11:42:7A:69:F1:61:B8:EE:BA:A8:88:16:1E:B6:45:FE`. Release APKs must be signed with that key (alias `zlt`); the key is kept outside the repo.
 - connect-client 1.1.0 requires AGP >= 8.9.1 and compileSdk 36 (AGP 8.10.1, Gradle 8.11.1); targetSdk 35, minSdk 26. Edge-to-edge with manual insets; adaptive vector icon (ring + pulse line leaving it as an arrow, `android/app-icon.svg`).
 - Import: batches of up to 1000 records. Rate limit -> wait; IllegalArgumentException -> split to skip only bad records; SecurityException or repeated other errors -> stop without advancing progress (never skip records for non-data problems). Bad lines are skipped and logged; progress is saved per batch and cleared when finished.
-- versionCode / versionName are set by hand in `android/app/build.gradle.kts`; raise them before each release (same for Docker and CI builds).
+- versionCode / versionName are set by hand in `android/app/build.gradle.kts`; raise them before each release (same for Docker and CI builds). versionCode +1, versionName matches the tag without `v` (tag `v1.1` <-> `1.1`). Release = push tag `v*`.
+- Health Connect keeps the app's records after uninstall; reinstalling the same package owns them again (upsert by clientRecordId needs a higher version to change a record).
 - No INTERNET permission; reads nothing from Health Connect.
 
 ## Gotchas
 
-- `android/gradle/wrapper/gradle-wrapper.properties` cannot be edited by Claude in some environments (protected file type). Change it by hand: Gradle 8.11.1.
+- Gradle wrapper (8.11.1) is committed; CI uses `./gradlew`, the Docker image has the same Gradle preinstalled. `gradle-wrapper.properties` cannot be edited by Claude in some environments (protected file type): change it by hand.
+- CI actions: checkout v7, setup-java v6, setup-android v4 (v3 failed: `tools` package no longer served), setup-gradle v6 with `cache-provider: basic` (open-source cache, avoids the proprietary caching component), upload-artifact v7, action-gh-release v3. All run on Node 24.
+- Google Health reads Health Connect with rate limits: after a large import it may stop with "Error occurred Code 7" (Health Connect ERROR_RATE_LIMIT_EXCEEDED) and continue on later syncs. Data in Health Connect is fine; wait instead of re-importing.
 - Debug builds in Docker keep their key only with the `zl-android-keys` volume.
 - Play Protect warns on sideloaded builds: "Install anyway" or `adb install`.

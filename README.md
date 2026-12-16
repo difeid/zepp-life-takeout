@@ -1,12 +1,10 @@
 # zepp-life-takeout
 
-> Unofficial community project, not affiliated with Zepp Health, Huami or Xiaomi.
-> It uses an undocumented API that may stop working at any time. See [Disclaimer](#disclaimer).
+> Unofficial community project, not affiliated with Zepp Health, Huami or Xiaomi. It uses an undocumented API that may stop working at any time. See [Disclaimer](#disclaimer).
 
 Back up your own **Zepp Life** (formerly **Mi Fit**) data from the Huami cloud and move it to Android **Health Connect**.
 
-The official CSV export of Zepp Life has only daily totals for most of the history.
-The cloud keeps much more: per-minute steps and heart rate, sleep stage timelines, stress, SpO2, PAI and workouts with GPS tracks. This project downloads all of it and writes it into Health Connect, where Google Health and other apps can show it.
+The official CSV export of Zepp Life has only daily totals for most of the history. The cloud keeps much more: per-minute steps and heart rate, sleep stage timelines, stress, SpO2, PAI and workouts with GPS tracks. This project downloads all of it and writes it into Health Connect, where Google Health and other apps can show it.
 
 | Part | What it does |
 |---|---|
@@ -36,8 +34,7 @@ python3 zl_backup.py all
 
 This downloads everything from 2014 until today into `zl_backup/` (about 100 MB and 20-30 minutes for ten years). Only `GET` requests are made. If the run stops, start the same command again; finished parts are kept. Running it again later downloads only what is new.
 
-Other commands: `dump`, `events` and `sports` download one kind of data; all accept an optional date range (`all 2016-06-01 2026-08-31`).
-Options: `--out DIR`, `--host HOST`.
+Other commands: `dump`, `events` and `sports` download one kind of data; all accept an optional date range (`all 2016-06-01 2026-08-31`). Options: `--out DIR`, `--host HOST`.
 
 ## 3. Convert
 
@@ -59,7 +56,9 @@ Written to Health Connect: steps, distance and active calories, heart rate, rest
 
 ## 4. Import
 
-Install the Android app ([build and usage](android/README.md)), choose the `.jsonl.gz` file and press **Import**. Importing the same file again updates the records instead of duplicating them.
+Download `zepp-life-takeout.apk` from the [latest release](https://github.com/difeid/zepp-life-takeout/releases/latest) and open it on the phone. It needs Android 9 or newer with Health Connect (built in from Android 14). Google Play Protect may warn about an unknown app: choose **Install anyway**.
+
+In the app, grant the permissions, choose the `.jsonl.gz` file and press **Import**. Importing the same file again updates the records instead of duplicating them. More in the [app README](android/README.md).
 
 ## Data formats
 
