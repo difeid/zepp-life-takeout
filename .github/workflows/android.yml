@@ -28,7 +28,7 @@ jobs:
       - uses: android-actions/setup-android@v4
 
       # Caching only: the Gradle version comes from the committed wrapper.
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       # Signed release build when the signing secrets exist, debug build otherwise.
       - name: Build
@@ -50,7 +50,7 @@ jobs:
             cp app/build/outputs/apk/debug/app-debug.apk ../zepp-life-takeout.apk
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: zepp-life-takeout-apk
           path: zepp-life-takeout.apk
